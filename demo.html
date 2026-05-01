@@ -1,0 +1,542 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LaneCab Driver App - Demo</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f5f5;
+      }
+
+      .phone-frame {
+        width: 375px;
+        height: 812px;
+        margin: 40px auto;
+        background: white;
+        border-radius: 40px;
+        border: 12px solid #333;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+
+      .status-bar {
+        height: 44px;
+        background: #333;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 16px;
+        font-size: 14px;
+        font-weight: bold;
+      }
+
+      .app-content {
+        flex: 1;
+        overflow-y: auto;
+        background: #f5f5f5;
+      }
+
+      /* Header */
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px 16px;
+      }
+
+      .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+
+      .status-toggle {
+        background: #4caf50;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .status-toggle.offline {
+        background: #f44336;
+      }
+
+      .profile-btn {
+        width: 48px;
+        height: 48px;
+        background: rgba(255, 255, 255, 0.3);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 24px;
+        cursor: pointer;
+      }
+
+      .greeting {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 8px;
+      }
+
+      .status-text {
+        font-size: 14px;
+        opacity: 0.9;
+      }
+
+      /* Stats Cards */
+      .stats {
+        display: flex;
+        gap: 12px;
+        padding: 16px;
+        margin-bottom: 4px;
+      }
+
+      .stat-card {
+        flex: 1;
+        background: white;
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-4px);
+      }
+
+      .stat-icon {
+        font-size: 28px;
+        margin-bottom: 8px;
+      }
+
+      .stat-value {
+        font-size: 18px;
+        font-weight: bold;
+        color: #1a1a1a;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: #999;
+        margin-top: 4px;
+      }
+
+      /* Quick Actions */
+      .actions-section {
+        padding: 12px 16px;
+      }
+
+      .section-title {
+        font-size: 16px;
+        font-weight: bold;
+        color: #1a1a1a;
+        margin-bottom: 12px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+      }
+
+      .action-btn {
+        flex: 1;
+        background: white;
+        border: none;
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .action-btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .action-icon {
+        font-size: 24px;
+        margin-bottom: 8px;
+      }
+
+      .action-label {
+        font-size: 12px;
+        font-weight: bold;
+        color: #1a1a1a;
+      }
+
+      /* Active Ride Card */
+      .ride-section {
+        padding: 16px;
+      }
+
+      .ride-card {
+        background: white;
+        border-radius: 12px;
+        padding: 16px;
+        border-left: 4px solid #4caf50;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .ride-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .ride-id {
+        font-size: 16px;
+        font-weight: bold;
+        color: #1a1a1a;
+      }
+
+      .ride-status {
+        background: rgba(76, 175, 80, 0.1);
+        color: #4caf50;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .ride-location {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      .location-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 4px;
+        margin-top: 4px;
+        flex-shrink: 0;
+      }
+
+      .location-dot.pickup {
+        background: #4caf50;
+      }
+
+      .location-dot.dropoff {
+        background: #f44336;
+      }
+
+      .ride-details {
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+        padding-top: 12px;
+        margin-top: 12px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+      }
+
+      .detail {
+        text-align: center;
+      }
+
+      .detail-label {
+        color: #999;
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+
+      .detail-value {
+        font-weight: bold;
+        color: #1a1a1a;
+      }
+
+      .detail-value.fare {
+        color: #667eea;
+      }
+
+      /* Bottom Navigation */
+      .bottom-nav {
+        background: white;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-around;
+        padding: 12px 0;
+        height: 60px;
+      }
+
+      .nav-button {
+        flex: 1;
+        background: none;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: #999;
+        transition: color 0.2s;
+      }
+
+      .nav-button.active {
+        color: #667eea;
+      }
+
+      .nav-icon {
+        font-size: 24px;
+        margin-bottom: 4px;
+      }
+
+      .nav-dot {
+        width: 6px;
+        height: 6px;
+        background: #667eea;
+        border-radius: 3px;
+        margin-top: 4px;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 120px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #333;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+      }
+
+      .toast.show {
+        opacity: 1;
+      }
+
+      .container {
+        text-align: center;
+        padding: 40px 20px;
+      }
+
+      h1 {
+        color: #667eea;
+        margin-bottom: 10px;
+      }
+
+      .info {
+        color: #666;
+        margin-bottom: 30px;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>ðŸš• LaneCab Driver App</h1>
+      <p class="info">Click on any button to see the UI in action</p>
+    </div>
+
+    <div class="phone-frame">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>â—â—â—â—â—</span>
+      </div>
+
+      <div class="app-content">
+        <!-- Header -->
+        <div class="header">
+          <div class="header-top">
+            <button
+              class="status-toggle"
+              id="statusToggle"
+              onclick="toggleStatus()"
+            >
+              <span id="statusDot">â—</span>
+              <span id="statusText">ONLINE</span>
+            </button>
+            <button
+              class="profile-btn"
+              onclick="showToast('ðŸ‘¤ Profile Screen')"
+            >
+              ðŸ‘¤
+            </button>
+          </div>
+          <div class="greeting">Welcome, Ahmed! ðŸ‘‹</div>
+          <div class="status-text" id="statusMsg">
+            âœ… You are currently online
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+          <div
+            class="stat-card"
+            onclick="showToast('â­ 4.8 Rating from 98 reviews')"
+          >
+            <div class="stat-icon">â­</div>
+            <div class="stat-value">4.8</div>
+            <div class="stat-label">Rating</div>
+          </div>
+          <div
+            class="stat-card"
+            onclick="showToast('ðŸš• 156 Completed Trips')"
+          >
+            <div class="stat-icon">ðŸš•</div>
+            <div class="stat-value">156</div>
+            <div class="stat-label">Trips</div>
+          </div>
+          <div
+            class="stat-card"
+            onclick="showToast('ðŸ’° $2,340 Total Earned')"
+          >
+            <div class="stat-icon">ðŸ’°</div>
+            <div class="stat-value">$2.3K</div>
+            <div class="stat-label">Earned</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="actions-section">
+          <div class="section-title">Quick Actions</div>
+          <div class="actions">
+            <button
+              class="action-btn"
+              onclick="showToast('ðŸ‘¤ Opening Profile Screen')"
+            >
+              <div class="action-icon">ðŸ‘¤</div>
+              <div class="action-label">Profile</div>
+            </button>
+            <button
+              class="action-btn"
+              onclick="showToast('ðŸ’µ Opening Earnings Screen')"
+            >
+              <div class="action-icon">ðŸ’µ</div>
+              <div class="action-label">Earnings</div>
+            </button>
+            <button
+              class="action-btn"
+              onclick="showToast('ðŸŽ« Opening Available Rides')"
+            >
+              <div class="action-icon">ðŸŽ«</div>
+              <div class="action-label">Rides</div>
+            </button>
+            <button
+              class="action-btn"
+              onclick="showToast('âš™ï¸ Opening Settings')"
+            >
+              <div class="action-icon">âš™ï¸</div>
+              <div class="action-label">Settings</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Ride -->
+        <div class="ride-section">
+          <div class="section-title">Active Ride</div>
+          <div class="ride-card">
+            <div class="ride-header">
+              <div class="ride-id">Ride #2834</div>
+              <div class="ride-status">In Progress</div>
+            </div>
+            <div class="ride-location">
+              <div class="location-dot pickup"></div>
+              <div>Downtown Mall</div>
+            </div>
+            <div class="ride-location">
+              <div class="location-dot dropoff"></div>
+              <div>Airport Terminal 2</div>
+            </div>
+            <div class="ride-details">
+              <div class="detail">
+                <div class="detail-label">Distance</div>
+                <div class="detail-value">12.5 mi</div>
+              </div>
+              <div class="detail">
+                <div class="detail-label">Fare</div>
+                <div class="detail-value fare">$34.50</div>
+              </div>
+              <div class="detail">
+                <div class="detail-label">Time</div>
+                <div class="detail-value">18 min</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <div class="bottom-nav">
+        <button
+          class="nav-button active"
+          onclick="showToast('ðŸ  Home Screen')"
+        >
+          <div class="nav-icon">ðŸ </div>
+          <div>Home</div>
+          <div class="nav-dot"></div>
+        </button>
+        <button class="nav-button" onclick="showToast('ðŸ’µ Earnings Screen')">
+          <div class="nav-icon">ðŸ’µ</div>
+          <div>Earn</div>
+        </button>
+        <button
+          class="nav-button"
+          onclick="showToast('ðŸŽ« Available Rides Screen')"
+        >
+          <div class="nav-icon">ðŸŽ«</div>
+          <div>Rides</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2000);
+      }
+
+      function toggleStatus() {
+        const toggle = document.getElementById("statusToggle");
+        const statusMsg = document.getElementById("statusMsg");
+        const statusText = document.getElementById("statusText");
+
+        toggle.classList.toggle("offline");
+        if (toggle.classList.contains("offline")) {
+          statusText.textContent = "OFFLINE";
+          statusMsg.textContent = "âŠ˜ You are offline";
+          showToast("ðŸ”´ Gone Offline - No new rides will be assigned");
+        } else {
+          statusText.textContent = "ONLINE";
+          statusMsg.textContent = "âœ… You are currently online";
+          showToast("ðŸŸ¢ Now Online - Ready to accept rides!");
+        }
+      }
+    </script>
+  </body>
+</html>
